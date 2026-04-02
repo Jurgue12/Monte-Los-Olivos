@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Editar persona — Monte los Olivos{% endblock %}
+
+{% block content %}
+
+<div class="card card-ml" style="max-width: 640px;">
+    <div class="card-header-ml">Editar persona</div>
+    <div class="card-body p-4">
+        <form method="POST" class="row g-3">
+            <div class="col-12">
+                <label class="form-label">Cédula</label>
+                <input type="text" name="cedula" class="form-control" value="{{ persona.cedula or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                <input type="text" name="nombre" class="form-control" value="{{ persona.nombre }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Apellidos</label>
+                <input type="text" name="apellido" class="form-control" value="{{ persona.apellido or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Fecha de nacimiento</label>
+                <input type="date" name="fecha_nacimiento" class="form-control"
+                       value="{{ persona.fecha_nacimiento.strftime('%Y-%m-%d') if persona.fecha_nacimiento else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Teléfono</label>
+                <input type="text" name="telefono" class="form-control" value="{{ persona.telefono or '' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select">
+                    {% set r = persona.rol or 'asistente' %}
+                    <option value="asistente" {% if r == 'asistente' %}selected{% endif %}>Asistente</option>
+                    <option value="pastor" {% if r == 'pastor' %}selected{% endif %}>Pastor</option>
+                    <option value="colaborador" {% if r == 'colaborador' %}selected{% endif %}>Colaborador</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+                <button type="submit" class="btn btn-gold">Guardar cambios</button>
+                <a href="{{ url_for('web.personas') }}" class="btn btn-outline-dark">Volver</a>
+            </div>
+        </form>
+        <p class="small text-muted mt-3 mb-0">Al guardar se regenera el código QR con la URL base actual del servidor.</p>
+    </div>
+</div>
+
+{% endblock %}

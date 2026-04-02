@@ -1,0 +1,36 @@
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Variables de entorno (contraseñas, claves)
+.env
+*.env
+
+# Bases de datos (contienen datos reales de personas)
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Archivos generados en tiempo de ejecución (datos reales)
+static/qrs/
+static/reportes/
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+desktop.ini

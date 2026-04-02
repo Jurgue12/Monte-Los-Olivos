@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asistencia — Monte los Olivos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: #fafafa;
+            font-family: "Source Sans 3", system-ui, sans-serif;
+            color: #0d0d0d;
+        }
+        .display-title { font-family: "Cormorant Garamond", Georgia, serif; }
+        .gold { color: #c9a227; }
+        .border-gold { border: 2px solid #c9a227 !important; }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-4">
+    <div class="card shadow-lg border-gold" style="max-width: 420px; width: 100%; border-radius: 16px;">
+        <div class="card-body text-center p-5">
+            {% if estado == 'registrado' and persona %}
+                <div class="display-4 mb-3 gold" aria-hidden="true">✓</div>
+                <h1 class="h3 display-title gold mb-2">Asistencia registrada</h1>
+                <p class="fs-5 mb-1">{{ persona.nombre_completo() }}</p>
+                <p class="text-muted small mb-0">Bienvenido. Gracias por su asistencia.</p>
+            {% elif estado == 'ya_registrado' and persona %}
+                <h1 class="h3 display-title gold mb-2">Ya estaba registrado</h1>
+                <p class="fs-5 mb-1">{{ persona.nombre_completo() }}</p>
+                <p class="text-muted small mb-0">No se duplicó el registro.</p>
+            {% elif estado == 'sin_culto' %}
+                <h1 class="h3 display-title text-danger mb-2">No hay culto activo</h1>
+                <p class="text-muted small">Pida al encargado que inicie el culto en la computadora principal.</p>
+            {% elif estado == 'no_persona' %}
+                <h1 class="h3 display-title text-danger mb-2">Código no válido</h1>
+                <p class="text-muted small">Este QR no está registrado en el sistema.</p>
+            {% else %}
+                <p class="text-muted mb-0">Respuesta no disponible.</p>
+            {% endif %}
+        </div>
+        <div class="card-body pt-0 pb-4 text-center">
+            <a href="{{ url_for('web.escaner') }}" class="btn btn-gold w-100">Volver al escáner</a>
+        </div>
+    </div>
+</body>
+</html>

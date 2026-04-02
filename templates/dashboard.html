@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Inicio — Monte los Olivos{% endblock %}
+
+{% block content %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-ml">
+            <div class="card-header-ml">Control del culto de hoy</div>
+            <div class="card-body p-4">
+                {% if culto %}
+                    <p class="mb-2">
+                        <span class="badge rounded-pill text-bg-dark border border-gold">En curso</span>
+                        <strong class="text-gold ms-2">{{ culto.fecha.strftime('%d/%m/%Y') }}</strong>
+                        {% if culto.titulo %}
+                            <span class="ms-2">— {{ culto.titulo }}</span>
+                        {% endif %}
+                    </p>
+                    <p class="text-muted small mb-4">Los asistentes que escanean su QR o se marcan manualmente aparecen abajo.</p>
+
+                    <form method="POST" action="{{ url_for('web.cerrar_culto') }}" class="d-inline"
+                          onsubmit="return confirm('¿Cerrar el culto? Quedará guardado en el historial con la cantidad de asistencias.');">
+                        <button type="submit" class="btn btn-dark">Cerrar culto</button>
+                    </form>
+                    <a href="{{ url_for('web.generar_reporte_pdf') }}" class="btn btn-gold ms-2">Descargar PDF (este culto)</a>
+                {% else %}
+                    <p class="text-muted mb-3">Inicie un culto para permitir el registro por QR o manual.</p>
+                    <form method="POST" action="{{ url_for('web.iniciar_culto') }}" class="row g-2 align-items-end">
+                        <div class="col-md-8">
+                            <label class="form-label small text-muted">Nombre del culto (opcional)</label>
+                            <input type="text" name="titulo" class="form-control" placeholder="Ej. Culto dominical, vigilia…">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-gold w-100">Iniciar culto</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-ml h-100">
+            <div class="card-header-ml">Red local (celulares)</div>
+            <div class="card-body p-4">
+                <p class="small mb-2">Para que otros teléfonos en la misma Wi‑Fi abran el escaneo, el servidor debe usar la IP de esta PC, no “localhost”.</p>
+                <p class="mb-1"><strong class="text-gold">URL base configurada:</strong></p>
+                <code class="d-block p-2 bg-light border rounded small mb-3">{{ server_base_url }}</code>
+                <p class="small text-muted mb-0">Con <strong>ngrok</strong> (por defecto al iniciar el programa) esta URL suele ser pública y sirve desde el celular. Si ngrok le da una URL nueva al reiniciar, abra <strong>Editar</strong> en cada persona y guarde para regenerar el QR. Solo Wi‑Fi local: defina <code>SERVER_BASE_URL</code> con la IP de la PC y use <code>NO_AUTO_NGROK=1</code>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if culto %}
+<div class="card card-ml mt-4">
+    <div class="card-header-ml d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>Asistentes hoy</span>
+        <span class="badge bg-dark text-gold border border-secondary">{{ asistentes|length }} registrados</span>
+    </div>
+    <div class="card-body p-0">
+        {% if asistentes %}
+            <div class="table-responsive">
+                <table class="table table-ml table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Cédula</th>
+                            <th>Rol</th>
+                            <th>Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in asistentes %}
+                            <tr>
+                                <td>{{ a.persona.nombre_completo() }}</td>
+                                <td>{{ a.persona.cedula or '—' }}</td>
+                                <td><span class="text-capitalize">{{ a.persona.rol or '—' }}</span></td>
+                                <td class="small text-muted">{{ a.fecha_registro.strftime('%H:%M:%S') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">Aún no hay asistencias registradas en este culto.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-4 d-flex flex-wrap gap-2">
+    <a href="{{ url_for('web.historial_cultos') }}" class="btn btn-outline-gold">Ver historial del año</a>
+    <a href="{{ url_for('web.escaner') }}" class="btn btn-outline-dark">Abrir escáner con cámara</a>
+</div>
+
+{% endblock %}

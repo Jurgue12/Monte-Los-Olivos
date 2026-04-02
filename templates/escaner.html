@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Escanear QR — Monte los Olivos{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h2 text-gold mb-3">Escanear asistencia</h1>
+        <p class="text-muted">Permita el acceso a la cámara. Apunte al código QR de la persona (debe haber un <strong>culto iniciado</strong> en la PC principal).</p>
+
+        <div class="alert alert-dark border-gold text-light small mb-4">
+            <strong>URL del servidor:</strong> <code class="text-gold">{{ server_base_url }}</code><br>
+            Si el escaneo no funciona, abra la configuración de la misma red y asegúrese de que esta URL sea la IP de la computadora (no 127.0.0.1 en los teléfonos).
+        </div>
+
+        <div class="card card-ml mb-4">
+            <div class="card-body p-3 text-center">
+                <div id="reader" style="max-width: 500px; margin: 0 auto;"></div>
+                <p id="scan-status" class="mt-3 small text-muted mb-0"></p>
+            </div>
+        </div>
+
+        <div class="card card-ml">
+            <div class="card-header-ml">Instrucciones rápidas</div>
+            <div class="card-body">
+                <ol class="mb-0 ps-3">
+                    <li>En la PC principal, inicie el culto desde <a href="{{ url_for('web.dashboard') }}">Inicio</a>.</li>
+                    <li>En la PC, configure <code>SERVER_BASE_URL</code> con la IP local (ej. <code>http://192.168.1.50:5000</code>).</li>
+                    <li>Regenere los QR en cada ficha (Editar y guardar) si cambió la IP.</li>
+                    <li>En el celular, conéctese a la misma Wi‑Fi y abra esta página o escanee el QR impreso.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+    const statusEl = document.getElementById("scan-status");
+    const readerId = "reader";
+
+    function followScan(text) {
+        const t = (text || "").trim();
+        if (!t) return;
+        try {
+            const u = new URL(t);
+            const path = u.pathname || "";
+            const m = path.match(/\/scan\/([0-9a-fA-F-]{36})/);
+            if (m) {
+                const base = window.location.origin;
+                window.location.href = base + "/scan/" + m[1];
+                return;
+            }
+        } catch (e) { /* no es URL absoluta */ }
+
+        const m2 = t.match(/\/scan\/([0-9a-fA-F-]{36})/);
+        if (m2) {
+            window.location.href = "/scan/" + m2[1];
+            return;
+        }
+        statusEl.textContent = "No se reconoció un QR de asistencia. Pruebe de nuevo.";
+    }
+
+    const html5Qr = new Html5Qrcode(readerId);
+    const config = { fps: 10, qrbox: { width: 260, height: 260 } };
+
+    html5Qr.start(
+        { facingMode: "environment" },
+        config,
+        (decodedText) => {
+            followScan(decodedText);
+        },
+        () => {}
+    ).catch((err) => {
+        statusEl.textContent = "No se pudo usar la cámara: " + err;
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Culto {{ culto.id }} — Monte los Olivos{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="h2 text-gold mb-1">Culto del {{ culto.fecha.strftime('%d/%m/%Y') }}</h1>
+        <p class="text-muted mb-0">{% if culto.titulo %}{{ culto.titulo }}{% else %}Sin título{% endif %} · ID {{ culto.id }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('web.generar_reporte_pdf_culto', culto_id=culto.id) }}" class="btn btn-gold">Descargar PDF</a>
+        <a href="{{ url_for('web.historial_cultos') }}" class="btn btn-outline-dark">Historial</a>
+        <a href="{{ url_for('web.editar_culto', culto_id=culto.id) }}" class="btn btn-outline-dark">Editar</a>
+        {% if not culto.activo %}
+            <form method="POST"
+                  action="{{ url_for('web.eliminar_culto', culto_id=culto.id) }}"
+                  onsubmit="return confirm('¿Eliminar este culto del historial?');">
+                <button type="submit" class="btn btn-outline-danger">Eliminar</button>
+            </form>
+        {% else %}
+            <button class="btn btn-outline-secondary" type="button" disabled>Activo</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card card-ml">
+    <div class="card-header-ml">Asistentes ({{ asistentes|length }})</div>
+    <div class="card-body p-0">
+        {% if asistentes %}
+            <div class="table-responsive">
+                <table class="table table-ml table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Cédula</th>
+                            <th>Rol</th>
+                            <th>Fecha y hora (CR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in asistentes %}
+                            <tr>
+                                <td>{{ a.persona.nombre_completo() }}</td>
+                                <td>{{ a.persona.cedula or '—' }}</td>
+                                <td class="text-capitalize">{{ a.persona.rol or '—' }}</td>
+                                <td class="small text-muted">{{ a.fecha_registro.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-4 mb-0 text-muted">No hay asistencias en este culto.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
